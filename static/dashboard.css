@@ -1,0 +1,338 @@
+:root {
+  --dashboard-bg: #08111d;
+  --dashboard-panel: rgba(14, 22, 36, 0.94);
+  --dashboard-panel-soft: rgba(19, 29, 46, 0.86);
+  --dashboard-border: rgba(134, 161, 192, 0.18);
+  --dashboard-text: #e7eefb;
+  --dashboard-muted: #9fb2cf;
+  --dashboard-cyan: #58c7ff;
+  --dashboard-amber: #f4b860;
+  --dashboard-green: #67d39b;
+  --dashboard-red: #e2726a;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(88, 199, 255, 0.12), transparent 24%),
+    radial-gradient(circle at top right, rgba(244, 184, 96, 0.08), transparent 22%),
+    linear-gradient(180deg, #0b1220 0%, var(--dashboard-bg) 100%);
+}
+
+.dashboard-shell {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: grid;
+  gap: 22px;
+  padding: 8px 0 20px;
+}
+
+.hero-panel,
+.panel {
+  background: linear-gradient(180deg, rgba(18, 28, 44, 0.98), rgba(11, 18, 31, 0.98));
+  border: 1px solid var(--dashboard-border);
+  border-radius: 24px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+
+.hero-panel {
+  padding: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  gap: 20px;
+}
+
+.eyebrow,
+.kicker {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dashboard-cyan);
+  font-weight: 700;
+}
+
+.hero-copy h1,
+.panel-title h2 {
+  margin: 0;
+  color: var(--dashboard-text);
+  letter-spacing: -0.04em;
+}
+
+.hero-copy h1 {
+  font-size: clamp(2rem, 4vw, 3.9rem);
+  line-height: 0.98;
+  max-width: 12ch;
+}
+
+.lede,
+.panel-copy,
+.partition-occupancy,
+.telemetry-card p,
+.log-entry,
+.meta-label,
+.field span {
+  color: var(--dashboard-muted);
+}
+
+.hero-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 10px;
+}
+
+.summary-chip,
+.status-pill,
+.partition-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--dashboard-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--dashboard-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.status-pill.accent {
+  color: var(--dashboard-cyan);
+}
+
+.status-pill.success {
+  color: var(--dashboard-green);
+}
+
+.status-pill.muted {
+  color: var(--dashboard-muted);
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.35fr) minmax(320px, 0.9fr);
+  grid-template-areas:
+    "manager prompt telemetry"
+    "floorplan prompt log"
+    "floorplan editor log";
+  gap: 18px;
+  align-items: start;
+}
+
+.panel {
+  padding: 22px;
+}
+
+.manager-panel { grid-area: manager; }
+.prompt-panel { grid-area: prompt; }
+.floorplan-panel { grid-area: floorplan; }
+.telemetry-panel { grid-area: telemetry; }
+.log-panel { grid-area: log; }
+.editor-panel { grid-area: editor; }
+
+.panel-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panel-title h2 {
+  font-size: 1.25rem;
+}
+
+.manager-meta,
+.editor-grid,
+.telemetry-cards,
+.partition-grid,
+.log-stream {
+  display: grid;
+  gap: 12px;
+}
+
+.manager-meta {
+  margin-top: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.manager-meta > div,
+.result-box,
+.telemetry-card,
+.partition-card,
+.log-entry,
+.field input,
+.field textarea,
+.field select {
+  border: 1px solid rgba(134, 161, 192, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.manager-meta > div,
+.result-box,
+.telemetry-card,
+.partition-card,
+.log-entry {
+  padding: 14px;
+}
+
+.meta-label,
+.result-header,
+.telemetry-card-head,
+.partition-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.meta-label,
+.result-header span:first-child,
+.telemetry-card-head span,
+.partition-card-head span {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.prompt-form,
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.field input,
+.field textarea,
+.field select {
+  color: var(--dashboard-text);
+  padding: 12px 14px;
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.primary-button,
+.ghost-button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: linear-gradient(180deg, var(--dashboard-cyan), #2285b9);
+  color: #03111c;
+}
+
+.ghost-button {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--dashboard-text);
+  border: 1px solid rgba(134, 161, 192, 0.16);
+}
+
+.result-box {
+  margin-top: 16px;
+}
+
+.result-header {
+  margin-bottom: 10px;
+  color: var(--dashboard-muted);
+}
+
+.result-box p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.partition-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.partition-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.partition-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--dashboard-cyan), var(--dashboard-amber));
+}
+
+.partition-card h3,
+.telemetry-card h3 {
+  margin: 0;
+  color: var(--dashboard-text);
+  font-size: 1rem;
+}
+
+.telemetry-card strong {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 1.8rem;
+  color: var(--dashboard-text);
+}
+
+.telemetry-card.empty,
+.log-entry.empty {
+  color: var(--dashboard-muted);
+}
+
+.log-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.editor-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1180px) {
+  .hero-panel,
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-grid {
+    grid-template-areas:
+      "manager"
+      "prompt"
+      "floorplan"
+      "telemetry"
+      "log"
+      "editor";
+  }
+}
+
+@media (max-width: 720px) {
+  .panel {
+    padding: 18px;
+  }
+
+  .partition-grid,
+  .manager-meta,
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+}
+

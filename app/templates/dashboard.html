@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}8bit Office Dashboard{% endblock %}
+
+{% block head_assets %}
+<link rel="stylesheet" href="{{ url_for('static', path='dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-shell">
+  <header class="hero-panel">
+    <div class="hero-copy">
+      <p class="eyebrow">8-bit office monitor</p>
+      <h1>Miniature office dashboard for live model usage</h1>
+      <p class="lede">
+        Route prompts through a manager, track agents by room, customize workers, and review result and log output on the same surface.
+      </p>
+    </div>
+    <div class="hero-summary">
+      <div class="summary-chip">Live telemetry</div>
+      <div class="summary-chip">Prompt workflow</div>
+      <div class="summary-chip">Agent partitions</div>
+      <div class="summary-chip">Character editor</div>
+    </div>
+  </header>
+
+  <section class="workspace-grid">
+    <section class="panel manager-panel">
+      <div class="panel-title">
+        <div>
+          <p class="kicker">Manager Station</p>
+          <h2>{{ state.manager.name }}</h2>
+        </div>
+        <span class="status-pill">{{ state.manager.role }}</span>
+      </div>
+      <p class="panel-copy" id="manager-command">
+        {% if state.manager.active_command %}
+          {{ state.manager.active_command }}
+        {% else %}
+          Awaiting your command.
+        {% endif %}
+      </p>
+      <div class="manager-meta">
+        <div>
+          <span class="meta-label">Active command</span>
+          <strong id="manager-active-command">{{ state.manager.active_command or "None" }}</strong>
+        </div>
+        <div>
+          <span class="meta-label">Assigned room</span>
+          <strong id="active-partition">{{ state.selected_character.partition_key if state.selected_character else "planning" }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel prompt-panel">
+      <div class="panel-title">
+        <div>
+          <p class="kicker">Prompt Desk</p>
+          <h2>Command center</h2>
+        </div>
+        <span class="status-pill accent">Center stage</span>
+      </div>
+
+      <form id="prompt-form" class="prompt-form">
+        <label class="field">
+          <span>Prompt</span>
+          <textarea id="prompt-input" rows="4" placeholder="Ask the manager to assign work to a specific room..."></textarea>
+        </label>
+        <div class="form-row">
+          <button class="primary-button" type="submit">Send to manager</button>
+          <button class="ghost-button" type="button" id="refresh-button">Refresh state</button>
+        </div>
+      </form>
+
+      <div class="result-box">
+        <div class="result-header">
+          <span>Result</span>
+          <span id="result-status">idle</span>
+        </div>
+        <p id="result-text">Prompt results will appear here.</p>
+      </div>
+    </section>
+
+    <section class="panel floorplan-panel">
+      <div class="panel-title">
+        <div>
+          <p class="kicker">Office Floorplan</p>
+          <h2>Work partitions</h2>
+        </div>
+        <span class="status-pill muted">Isometric scene</span>
+      </div>
+
+      <div id="partition-grid" class="partition-grid">
+        {% for partition in state.partitions %}
+        <article class="partition-card" data-partition-key="{{ partition.key }}">
+          <div class="partition-card-head">
+            <h3>{{ partition.label }}</h3>
+            <span class="partition-status">{{ partition.status }}</span>
+          </div>
+          <p class="partition-occupancy">{{ partition.occupant_ids | join(", ") if partition.occupant_ids else "No workers assigned" }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <aside class="panel telemetry-panel">
+      <div class="panel-title">
+        <div>
+          <p class="kicker">Usage Rail</p>
+          <h2>Model telemetry</h2>
+        </div>
+        <span class="status-pill success">Live</span>
+      </div>
+      <div id="telemetry-cards" class="telemetry-cards">
+        {% if state.usage_metrics %}
+          {% for model_name, metric in state.usage_metrics.items() %}
+          <article class="telemetry-card">
+            <div class="telemetry-card-head">
+              <h3>{{ metric.model or model_name }}</h3>
+              <span>{{ metric.source }}</span>
+            </div>
+            <strong>{{ metric.request_count }}</strong>
+            <p>{{ metric.latency_ms }} ms | {{ metric.error_count }} errors</p>
+          </article>
+          {% endfor %}
+        {% else %}
+          <article class="telemetry-card empty">Telemetry snapshot will appear after refresh.</article>
+        {% endif %}
+      </div>
+    </aside>
+
+    <section class="panel log-panel">
+      <div class="panel-title">
+        <div>
+          <p class="kicker">Log Stream</p>
+          <h2>Result and event trace</h2>
+        </div>
+        <span class="status-pill muted">Inline</span>
+      </div>
+      <div id="log-stream" class="log-stream">
+        {% for event in state.log_events %}
+        <div class="log-entry">
+          <span>{{ event.kind }}</span>
+          <strong>{{ event.partition or event.character_id or "-" }}</strong>
+        </div>
+        {% else %}
+        <div class="log-entry empty">No events yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel editor-panel">
+      <div class="panel-title">
+        <div>
+          <p class="kicker">Character Editor</p>
+          <h2>Customize worker</h2>
+        </div>
+        <span class="status-pill accent">Roster</span>
+      </div>
+
+      <label class="field">
+        <span>Select avatar</span>
+        <select id="character-select" data-selected-character="{{ state.selected_character.character_id if state.selected_character else '' }}">
+          {% for character in state.characters %}
+          <option value="{{ character.character_id }}" {% if state.selected_character and character.character_id == state.selected_character.character_id %}selected{% endif %}>{{ character.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div class="editor-grid">
+        <label class="field">
+          <span>Name</span>
+          <input id="character-name" type="text" value="{{ state.selected_character.name if state.selected_character else '' }}">
+        </label>
+        <label class="field">
+          <span>Sex</span>
+          <select id="character-sex">
+            <option value="female" {% if state.selected_character and state.selected_character.sex == 'female' %}selected{% endif %}>Female</option>
+            <option value="male" {% if state.selected_character and state.selected_character.sex == 'male' %}selected{% endif %}>Male</option>
+            <option value="neutral" {% if state.selected_character and state.selected_character.sex == 'neutral' %}selected{% endif %}>Neutral</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Hair style</span>
+          <input id="character-hair-style" type="text" value="{{ state.selected_character.hair_style if state.selected_character else '' }}">
+        </label>
+        <label class="field">
+          <span>Hair color</span>
+          <input id="character-hair-color" type="text" value="{{ state.selected_character.hair_color if state.selected_character else '' }}">
+        </label>
+      </div>
+
+      <div class="form-row">
+        <button class="primary-button" type="button" id="save-character">Save character</button>
+      </div>
+    </section>
+  </section>
+</section>
+{% endblock %}
+
+{% block body_scripts %}
+<script src="{{ url_for('static', path='dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  color: #e8eef8;
+  background: #08111d;
+}
+
+.app-shell {
+  padding: 24px;
+}
+
